@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import re
 import sys
 from pathlib import Path
 
@@ -31,6 +32,17 @@ def get_env_key(key: str) -> str:
     return ""
 
 
+def sanitize_username(name: str) -> str:
+    """Conform to Discord's bot-username rules: 2-32 chars, no '@ # : ```', no 'discord'."""
+    name = re.sub(r"discord", "", name, flags=re.I)
+    for bad in ("@", "#", ":", "`"):
+        name = name.replace(bad, "")
+    name = name.strip()
+    if len(name) < 2:
+        name = "agent"
+    return name[:32]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
@@ -43,7 +55,7 @@ def main() -> int:
               flush=True)
         return 2
 
-    payload = {"username": args.name}
+    payload = {"username": sanitize_username(args.name)}
     av = Path(args.avatar)
     if av.exists():
         b64 = base64.b64encode(av.read_bytes()).decode("ascii")

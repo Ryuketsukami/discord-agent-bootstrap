@@ -25,7 +25,7 @@ PERMS = (
     | (1 << 15)  # ATTACH_FILES
     | (1 << 16)  # READ_MESSAGE_HISTORY
     | (1 << 6)   # ADD_REACTIONS
-    | (1 << 38)  # USE_APPLICATION_COMMANDS
+    | (1 << 31)  # USE_APPLICATION_COMMANDS
 )
 
 

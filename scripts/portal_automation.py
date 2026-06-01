@@ -181,6 +181,18 @@ def goto_bot_page(page, app_id: str) -> None:
     page.wait_for_timeout(2000)
 
 
+def _intent_switch(page, label: str):
+    """Locate the toggle switch in the same settings row as the given intent label.
+
+    Anchors on the label text, walks up to the nearest ancestor that actually contains a
+    switch, then takes that switch — so each label resolves to its own toggle rather than
+    re-reading the first switch on the page.
+    """
+    lab = page.get_by_text(re.compile(label, re.I)).first
+    lab.scroll_into_view_if_needed(timeout=4000)
+    return lab.locator("xpath=ancestor::*[.//*[@role='switch']][1]//*[@role='switch']").first
+
+
 def enable_intents(page, app_id: str) -> None:
     log("Enabling privileged intents: Presence, Server Members, Message Content.")
     goto_bot_page(page, app_id)
@@ -188,26 +200,27 @@ def enable_intents(page, app_id: str) -> None:
     changed = False
     for label in wanted:
         try:
-            row = page.get_by_text(re.compile(label, re.I)).first
-            row.scroll_into_view_if_needed(timeout=4000)
-            # The toggle is a switch near the label; find the nearest switch in its container.
-            container = row.locator("xpath=ancestor::div[contains(@class,'')][1]")
-            sw = container.get_by_role("switch")
+            sw = _intent_switch(page, label)
             if sw.count() == 0:
-                sw = page.get_by_role("switch")
-            # Heuristic: toggle the switch closest to this label if it's off.
-            target = sw.first
-            state = target.get_attribute("aria-checked")
-            if state == "false" or state is None:
-                target.click(timeout=4000)
+                needs_human(f"Turn ON the '{label}' toggle on the Bot page.")
+                continue
+            if (sw.get_attribute("aria-checked") or "false") != "true":
+                sw.click(timeout=4000)
                 changed = True
         except Exception:
             needs_human(f"Turn ON the '{label}' toggle on the Bot page.")
-    # Save changes bar.
     if changed:
         if not click_any(page, names=["Save Changes", "Save"], texts=["Save Changes"]):
             needs_human("Click 'Save Changes' to persist the intents.")
         page.wait_for_timeout(2500)
+    # Verify each toggle actually ended up ON; ask for help on any that didn't.
+    for label in wanted:
+        try:
+            sw = _intent_switch(page, label)
+            if sw.count() and (sw.get_attribute("aria-checked") or "false") != "true":
+                needs_human(f"The '{label}' toggle still looks OFF — turn it ON and click Save.")
+        except Exception:
+            pass
     log("Intents step done.")
 
 
@@ -236,7 +249,7 @@ def reset_and_capture_token(page, app_id: str) -> str:
     if click_any(page, names=["^Copy$", "Copy"], texts=["^Copy$"]):
         page.wait_for_timeout(600)
         try:
-            token = page.evaluate("navigator.clipboard.readText()")
+            token = page.evaluate("() => navigator.clipboard.readText()")
         except Exception:
             token = ""
     if not _looks_like_token(token):
@@ -319,7 +332,10 @@ def main() -> int:
             return 1
         finally:
             # Keep the window briefly so the user can see the end state, then close.
-            page.wait_for_timeout(1500)
+            try:
+                page.wait_for_timeout(1500)
+            except Exception:
+                pass
             ctx.close()
 
 
