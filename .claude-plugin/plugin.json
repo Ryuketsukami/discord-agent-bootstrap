@@ -1,0 +1,16 @@
+{
+  "name": "discord-agent-bootstrap",
+  "version": "0.1.0",
+  "description": "Let Claude Code stand up a fully-configured Discord bot for you. The agent drives the Developer Portal in a visible browser, turns on all three privileged intents, writes the token to a local .env, gives the bot a randomized anime-girl avatar and name, and hands you an invite link so you can DM it immediately.",
+  "author": {
+    "name": "QUY"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "bootstrap",
+    "agent",
+    "playwright"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,12 @@
+# Bootstrap toolchain. Install with:  pip install -r requirements.txt
+# Then once:  python -m playwright install chromium
+
+playwright>=1.44
+requests>=2.31
+python-dotenv>=1.0
+cairosvg>=2.7        # rasterize the generated SVG avatar -> PNG (Discord rejects SVG)
+# Pure-Python rasterizer fallback (used automatically if cairosvg's system 'cairo'
+# library isn't present — common on Windows). Keeps the avatar step working everywhere.
+svglib>=1.5
+reportlab>=4.0
+discord.py>=2.3      # only needed to run the minimal hello agent after bootstrap

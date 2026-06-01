@@ -1,0 +1,24 @@
+# Secrets — the bot token lives here and must NEVER be committed
+.env
+
+# Browser profile created by the portal automation (contains your Discord login session)
+.browser-profile/
+
+# Generated bootstrap artifacts
+.bootstrap/
+*.png
+*.svg
+!docs/**/*.png
+!docs/**/*.svg
+
+# Python
+__pycache__/
+.cache/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
